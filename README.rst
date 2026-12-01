@@ -262,8 +262,18 @@ sil-kit-delivery starts it for every delivery build. To run it manually:
 * Click on the ``Actions`` tab, then ``SilKit Packaging Workflow``, then ``Run workflow``
 * Choose the sil-kit-pkg branch or tag to build from
 * ``silkit_ref``: the sil-kit commit SHA or tag, e.g. ``v5.0.8``
-* optional: ``expected_version`` fails the run if ``debian/changelog``, ``rpm/libsilkit5.spec``
-  and the sil-kit sources do not all have this version
+* optional: ``expected_version`` fails the run if the sil-kit sources have another version
 * optional: maintainer name and email for the Debian build (default: ``Maintainer`` in ``debian/control``)
+
+The version comes from the sil-kit sources. ``debian/changelog`` and ``rpm/libsilkit5.spec``
+must agree with each other, and the sil-kit sources must not be older than them:
+
+* sources equal to the changelog: release build, e.g. ``5.0.9``
+* sources newer than the changelog (sil-kit is bumped right after a release, the changelogs
+  only when the next version is released): snapshot build, e.g. ``5.0.9~dev202612010913`` from
+  the sil-kit commit time. ``scripts/apply_snapshot_version.py`` adds a matching entry to the
+  changelogs of the checkout, nothing is committed. ``~`` sorts before the release in dpkg and
+  rpm, so the release replaces a snapshot on upgrade. ``pkg-manifest.json`` has
+  ``"snapshot": true``, and sil-kit-delivery refuses to release it.
 
 GitHub releases are created by sil-kit-delivery from this artifact, not by this repository.
