@@ -21,7 +21,7 @@ on:
         required: false
         type: string
       expected_version:
-        description: "Expected SIL Kit version (major.minor.patch); fails if changelog, spec or sources disagree"
+        description: "Expected SIL Kit version (major.minor.patch); fails if the sil-kit sources have another one"
         required: false
         type: string
       correlation_id:
@@ -70,6 +70,8 @@ jobs:
       patch: ${{ steps.version.outputs.patch }}
       suffix: ${{ steps.version.outputs.suffix }}
       version: ${{ steps.version.outputs.version }}
+      snapshot: ${{ steps.version.outputs.snapshot }}
+      changelog_version: ${{ steps.version.outputs.changelog_version }}
       silkit_sha: ${{ steps.silkit.outputs.sha }}
       silkit_submodules: ${{ steps.silkit.outputs.submodules }}
       source_date_epoch: ${{ steps.silkit.outputs.source_date_epoch }}
@@ -110,7 +112,8 @@ jobs:
           python3 sil-kit-pkg/scripts/check_version.py \
             --pkg-dir sil-kit-pkg \
             --silkit-dir sil-kit \
-            --expected-version "${{ inputs.expected_version }}" >> "$GITHUB_OUTPUT"
+            --expected-version "${{ inputs.expected_version }}" \
+            --source-date-epoch "${{ steps.silkit.outputs.source_date_epoch }}" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
       - name: Matrix
@@ -162,6 +165,18 @@ jobs:
           maintainer="$(sed -n 's/^Maintainer: //p' sil-kit-pkg/debian/control)"
           export DEBFULLNAME="${DEBFULLNAME:-${maintainer% <*}}"
           export DEBEMAIL="${DEBEMAIL:-$(echo "$maintainer" | sed 's/.*<\(.*\)>.*/\1/')}"
+
+          # sil-kit is newer than the packaging changelog (bumped after the last release):
+          # build <version>~<suffix>, only in this checkout
+          if [ "${{ needs.targets.outputs.snapshot }}" = true ]; then
+            python3 sil-kit-pkg/scripts/apply_snapshot_version.py \
+              --pkg-dir sil-kit-pkg \
+              --version "${{ needs.targets.outputs.version }}" \
+              --suffix "${{ needs.targets.outputs.suffix }}" \
+              --silkit-sha "${{ needs.targets.outputs.silkit_sha }}" \
+              --maintainer "$DEBFULLNAME <$DEBEMAIL>" \
+              --source-date-epoch "$SOURCE_DATE_EPOCH"
+          fi
 
           mkdir -p "$PKG_WORKDIR" "$PKG_OUTDIR"
           jq -n \
@@ -260,6 +275,9 @@ jobs:
             --source targets \
             --dest sil-kit-pkg-out \
             --version "${{ needs.targets.outputs.version }}" \
+            --suffix "${{ needs.targets.outputs.suffix }}" \
+            --snapshot "${{ needs.targets.outputs.snapshot }}" \
+            --changelog-version "${{ needs.targets.outputs.changelog_version }}" \
             --silkit-ref "${{ inputs.silkit_ref }}" \
             --silkit-sha "${{ needs.targets.outputs.silkit_sha }}" \
             --silkit-submodules '${{ needs.targets.outputs.silkit_submodules }}' \

@@ -80,6 +80,10 @@ def manifest(args):
 
     pkg_manifest = {
         "version": args.version,
+        "suffix": args.suffix,
+        # true: the sil-kit sources are newer than the packaging changelog, not releasable
+        "snapshot": args.snapshot == "true",
+        "changelog_version": args.changelog_version,
         "silkit_ref": args.silkit_ref,
         "silkit_sha": args.silkit_sha,
         "silkit_submodules": json.loads(args.silkit_submodules),
@@ -113,6 +117,9 @@ def main():
     m.add_argument("--source", type=Path, required=True, help="directory with one subdirectory per target")
     m.add_argument("--dest", type=Path, required=True)
     m.add_argument("--version", required=True)
+    m.add_argument("--suffix", default="")
+    m.add_argument("--snapshot", choices=["true", "false"], required=True)
+    m.add_argument("--changelog-version", required=True)
     m.add_argument("--silkit-ref", required=True)
     m.add_argument("--silkit-sha", required=True)
     m.add_argument("--silkit-submodules", default="{}", help="JSON object path -> sha")
