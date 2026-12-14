@@ -259,6 +259,15 @@ class SilKitTGZ(SilKitPKG):
                 cxx_compiler=env_or("CXX", "g++"),
             )
 
+        if platform == "debian11":
+            # gcc 10: needs nothing newer than glibc 2.31 and GLIBCXX_3.4.28
+            return BuildFlags(
+                add_platform_flags="",
+                add_debuild_flags=[],
+                c_compiler=env_or("CC", "gcc"),
+                cxx_compiler=env_or("CXX", "g++"),
+            )
+
         if platform == "el7":
             return BuildFlags(
                 add_platform_flags="",
