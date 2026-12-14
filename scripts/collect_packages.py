@@ -44,6 +44,7 @@ def select(args):
     info = {
         "id": target["id"],
         "release": target["release"],
+        "internal": target.get("internal", False),
         "image": target["image"],
         "image_digest": args.image_digest,
         "files": files,
@@ -70,10 +71,17 @@ def manifest(args):
                 "name": name,
                 "target": target["id"],
                 "release": target["release"],
+                "internal": target.get("internal", False),
                 "sha256": sha256(path),
                 "size": path.stat().st_size,
             })
-        targets.append({k: target[k] for k in ("id", "release", "image", "image_digest")})
+        targets.append({
+            "id": target["id"],
+            "release": target["release"],
+            "internal": target.get("internal", False),
+            "image": target["image"],
+            "image_digest": target["image_digest"],
+        })
 
     if not files:
         sys.exit("no packages found")

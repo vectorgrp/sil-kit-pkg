@@ -53,6 +53,7 @@ Currently we support building the packages on the following platforms:
 In addition, relocatable binary tarballs (``pkgformat: tgz``) are built for:
 
 * Ubuntu 20.04 (``ubuntu2004``)
+* Debian 11 (``debian11``)
 * CentOS 7 (``el7``)
 * AlmaLinux 8 (``el8``)
 
@@ -68,7 +69,10 @@ used for the smoke test, whether it is released (``release``) and the files that
 package (``assets``, glob patterns).
 
 The packaging workflow builds every target. sil-kit-delivery publishes the assets of all targets
-with ``"release": true`` to the GitHub releases of ``vectorgrp/sil-kit`` and ``vectorgrp/sil-kit-pkg``.
+with ``"release": true`` to the GitHub releases of ``vectorgrp/sil-kit`` and ``vectorgrp/sil-kit-pkg``
+and to the internal Artifactory release folder. Targets with ``"internal": true`` (and
+``"release": false``) go only to the internal Artifactory release folder, e.g. the Debian 11
+packages, which the SIL Kit Conan package (``ptv/sil-kit-conan-builds``) repackages.
 
 Containers
 ==========
@@ -81,7 +85,7 @@ and arm64 runners:
 
 * ``ubuntu-2004``: deb and tarball for Ubuntu 20.04
 * ``ubuntu-2204``: arm64 deb (built on an arm64 runner)
-* ``debian-11``: deb for Debian 11 (bullseye)
+* ``debian-11``: deb and tarball for Debian 11 (bullseye), internal only
 * ``centos-7``: el7 tarball, devtoolset-11
 * ``alma-8``: el8 tarball, gcc-toolset-12 (x86_64 and arm64)
 * ``fedora-40``: el9 rpm via mock

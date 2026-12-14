@@ -3,6 +3,7 @@
     "Single source of truth for the Linux packages of SIL Kit.",
     "package-silkit.yml builds every target; sil-kit-delivery publishes the assets of targets with release: true",
     "to the vectorgrp/sil-kit and vectorgrp/sil-kit-pkg releases.",
+    "internal: true sends the assets of a target only to the internal Artifactory release folder, not to GitHub.",
     "Images are pinned by digest once build-images.yml has published them (see README.rst)."
   ],
   "targets": [
@@ -40,12 +41,28 @@
       ],
       "test_image": "debian:11",
       "release": false,
+      "internal": true,
       "assets": [
         "libsilkit5_*_amd64.deb",
         "libsilkit-dev_*_amd64.deb",
         "silkit-utils_*_amd64.deb",
         "libsilkit5-dbgsym_*_amd64.deb",
         "libsilkit_*_amd64.buildinfo"
+      ]
+    },
+    {
+      "id": "debian-11-x86_64-tgz",
+      "runs_on": "ubuntu-24.04",
+      "image": "ghcr.io/vectorgrp/sil-kit-pkg/debian-11:main",
+      "container_options": "",
+      "pkgformat": "tgz",
+      "platform": "debian11",
+      "test_image": "debian:11",
+      "release": false,
+      "internal": true,
+      "assets": [
+        "silkit-*.debian11.x86_64.tar.gz",
+        "silkit-*.debian11.x86_64.debug.tar.gz"
       ]
     },
     {
