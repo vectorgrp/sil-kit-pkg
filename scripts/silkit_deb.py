@@ -19,6 +19,17 @@ logger.addHandler(console_handler)
 logger.propagate = False
 
 
+def set_debian_revision(changelog: str, tag: str) -> str:
+    """Replace the 'ubuntuN' of the top debian/changelog entry by '+<tag>', e.g.
+    5.0.8-1ubuntu1 -> 5.0.8-1+deb11, so the Debian packages do not get the same file names
+    as the Ubuntu ones (both land in the same release folder)."""
+    first, sep, rest = changelog.partition("\n")
+    new_first, count = re.subn(r"^(libsilkit\s+\([^)]*-[0-9]+)ubuntu[0-9]+\)", rf"\1+{tag})", first)
+    if count != 1:
+        raise ValueError(f"cannot set the Debian revision in: {first}")
+    return new_first + sep + rest
+
+
 class SilKitDEB(SilKitPKG):
 
     def __init__(self, build_info: BuildInfo):
@@ -59,6 +70,7 @@ class SilKitDEB(SilKitPKG):
             self.__check_debian_directory()
             self.__create_orig_tarball()
             self.__copy_debian_dir()
+            self.__set_platform_revision()
         except RuntimeError as rte:
             raise
 
@@ -113,6 +125,18 @@ class SilKitDEB(SilKitPKG):
         except Exception as ex:
             logger.error("Could not copy the debian dir into the sil kit source dir! Exiting")
             raise RuntimeError("Could not copy the debian directory") from ex
+
+    def __set_platform_revision(self):
+        dist, version = self.build_info.platform.split("-")
+        if dist.lower() != "debian":
+            return
+        changelog = self.build_info.work_dir / self.source_dir_name() / "debian" / "changelog"
+        try:
+            text = changelog.read_text(encoding="utf-8")
+            changelog.write_text(set_debian_revision(text, f"deb{version}"), encoding="utf-8")
+        except ValueError as ex:
+            raise RuntimeError(str(ex)) from ex
+        logger.info(f"Debian revision: {changelog.read_text(encoding='utf-8').splitlines()[0]}")
 
     def __parse_platform(self) -> str:
 
