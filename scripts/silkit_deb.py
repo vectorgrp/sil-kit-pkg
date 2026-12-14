@@ -181,6 +181,15 @@ class SilKitDEB(SilKitPKG):
                 cxx_compiler=env_or("CXX", "clang++"),
             )
 
+        if ubuntu_version == "11":
+            # Debian 11 (bullseye), clang is clang-11
+            return BuildFlags(
+                add_platform_flags="-gdwarf-4",
+                add_debuild_flags=[],
+                c_compiler=env_or("CC", "clang"),
+                cxx_compiler=env_or("CXX", "clang++"),
+            )
+
         if ubuntu_version == "24.04":
             return BuildFlags(
                 add_platform_flags="-gdwarf-4",

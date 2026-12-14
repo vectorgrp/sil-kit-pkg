@@ -28,6 +28,27 @@
       ]
     },
     {
+      "id": "debian-11-x86_64-deb",
+      "runs_on": "ubuntu-24.04",
+      "image": "ghcr.io/vectorgrp/sil-kit-pkg/debian-11:main",
+      "container_options": "",
+      "pkgformat": "deb",
+      "platform": "Debian-11",
+      "debuild_args": [
+        "-d",
+        "--prepend-path=/opt/cmake/bin"
+      ],
+      "test_image": "debian:11",
+      "release": false,
+      "assets": [
+        "libsilkit5_*_amd64.deb",
+        "libsilkit-dev_*_amd64.deb",
+        "silkit-utils_*_amd64.deb",
+        "libsilkit5-dbgsym_*_amd64.deb",
+        "libsilkit_*_amd64.buildinfo"
+      ]
+    },
+    {
       "id": "ubuntu-20.04-x86_64-tgz",
       "runs_on": "ubuntu-24.04",
       "image": "ghcr.io/vectorgrp/sil-kit-pkg/ubuntu-2004:main",

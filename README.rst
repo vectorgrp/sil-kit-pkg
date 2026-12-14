@@ -45,6 +45,8 @@ Currently we support building the packages on the following platforms:
     * 20.04
     * 22.04
     * 24.04
+* Debian
+    * 11
 * Fedora
     * 40+
 
@@ -79,6 +81,7 @@ and arm64 runners:
 
 * ``ubuntu-2004``: deb and tarball for Ubuntu 20.04
 * ``ubuntu-2204``: arm64 deb (built on an arm64 runner)
+* ``debian-11``: deb for Debian 11 (bullseye)
 * ``centos-7``: el7 tarball, devtoolset-11
 * ``alma-8``: el8 tarball, gcc-toolset-12 (x86_64 and arm64)
 * ``fedora-40``: el9 rpm via mock
@@ -189,6 +192,7 @@ Let's examine an example config to build a SIL Kit package: ::
         * Ubuntu-20.04
         * Ubuntu-22.04
         * Ubuntu-24.04
+        * Debian-11
         * epel8
         * epel9
         * fc40
