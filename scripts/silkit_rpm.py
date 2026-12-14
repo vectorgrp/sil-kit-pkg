@@ -1,5 +1,7 @@
 import glob
 import logging
+import os
+import platform
 import shutil
 import subprocess
 import re
@@ -88,13 +90,45 @@ class SilKitRPM(SilKitPKG):
 
     def build(self):
 
-        fedpkg_cmd = ["fedpkg", f"--release={self.build_info.platform}", "mockbuild", "--", "--config-opts=print_main_output=True"]
+        fedpkg_cmd = ["fedpkg", f"--release={self.build_info.platform}", "mockbuild"]
+        reproducible_cfg = self.__write_reproducible_mock_cfg()
+        if reproducible_cfg:
+            fedpkg_cmd += ["--root", str(reproducible_cfg)]
+        fedpkg_cmd += ["--", "--config-opts=print_main_output=True"]
         # If we have '' empty strings in the command list, strange things happen in
         # exec land
         fedpkg_cmd = list(filter(lambda arg: arg != "", fedpkg_cmd))
 
         logger.debug(f"Calling {' '.join(fedpkg_cmd)}")
         subprocess.run(fedpkg_cmd, check=True, cwd=self.build_info.work_dir, stderr=subprocess.STDOUT)
+
+    def __write_reproducible_mock_cfg(self):
+        """mock clears the environment, so SOURCE_DATE_EPOCH does not reach rpmbuild, and
+        rpm stamps the build time, the build host and the file mtimes into the packages.
+        With SOURCE_DATE_EPOCH set, write a mock config that includes the one fedpkg would
+        use and passes the epoch on, with the rpm macros that make use of it."""
+        epoch = os.environ.get("SOURCE_DATE_EPOCH")
+        if not epoch:
+            return None
+
+        # The mock root fedpkg picks for --release=epel9 / fedora40 on this machine
+        dname, drelease = re.search(r"^(\w+?)(\d+)$", self.build_info.platform).groups()
+        root = f"{dname}-{drelease}-{platform.machine()}"
+        candidates = [Path.home() / ".config" / "mock" / f"{root}.cfg", Path("/etc/mock") / f"{root}.cfg"]
+        base = next((c for c in candidates if c.exists()), None)
+        if base is None:
+            raise RuntimeError(f"No mock config for {root} in {', '.join(map(str, candidates))}")
+
+        cfg = (self.build_info.work_dir / f"{root}-reproducible.cfg").resolve()
+        cfg.write_text(
+            f"include('{base}')\n"
+            f"config_opts['environment']['SOURCE_DATE_EPOCH'] = '{int(epoch)}'\n"
+            "config_opts['macros']['%use_source_date_epoch_as_buildtime'] = '1'\n"
+            "config_opts['macros']['%clamp_mtime_to_source_date_epoch'] = '1'\n"
+            "config_opts['macros']['%_buildhost'] = 'reproducible'\n"
+        )
+        logger.info(f"SOURCE_DATE_EPOCH={epoch}, building with mock config {cfg} (includes {base})")
+        return cfg
 
     def __check_spec_file(self):
         spec_dir = self.build_info.silkit_pkg_path / "rpm"

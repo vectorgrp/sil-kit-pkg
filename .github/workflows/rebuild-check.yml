@@ -51,8 +51,11 @@ jobs:
       - name: Compare
         id: compare
         run: |
-          jq -r '.files[] | "\(.name) \(.sha256)"' first/pkg-manifest.json | sort > first.sha
-          jq -r '.files[] | "\(.name) \(.sha256)"' second/pkg-manifest.json | sort > second.sha
+          # *.buildinfo records the build date (and the checksum of the generated .dsc), so it
+          # differs on every build by design
+          filter='.files[] | select(.name | endswith(".buildinfo") | not) | "\(.name) \(.sha256)"'
+          jq -r "$filter" first/pkg-manifest.json | sort > first.sha
+          jq -r "$filter" second/pkg-manifest.json | sort > second.sha
           if diff -u first.sha second.sha; then
             echo "All $(wc -l < first.sha) files are identical." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -66,7 +69,7 @@ jobs:
         if: steps.compare.outputs.failed == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends diffoscope
+          sudo apt-get install -y --no-install-recommends diffoscope python3-rpm
           mkdir -p diffoscope
           while read -r name; do
             diffoscope --html "diffoscope/${name}.html" "first/${name}" "second/${name}" || true

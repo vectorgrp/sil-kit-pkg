@@ -103,9 +103,11 @@ package config in ``lib/cmake/SilKit``), ``include/``, ``share/man/man1/``,
 The debug symbols are in ``silkit-$VERSION.<platform>.<arch>.debug.tar.gz`` under
 ``lib/debug/.build-id/``. Point gdb at them with ``set debug-file-directory <extracted>/lib/debug``.
 
-The tarballs are reproducible: the same sil-kit commit, sil-kit-pkg commit and image give
-identical files (``SOURCE_DATE_EPOCH`` is the commit time of the sil-kit sources). The
-``Rebuild Check`` workflow verifies this by building everything twice.
+The packages are reproducible: the same sil-kit commit, sil-kit-pkg commit and image give
+identical files (``SOURCE_DATE_EPOCH`` is the commit time of the sil-kit sources; the rpm build
+passes it into mock and uses it for the build time and the file mtimes). The
+``Rebuild Check`` workflow verifies this by building everything twice. The Debian
+``*.buildinfo`` files are left out: they record the build date.
 
 Setting up the build environment
 ================================
