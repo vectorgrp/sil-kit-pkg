@@ -18,7 +18,7 @@ utils="${here}/../containers/utils"
 major="${VERSION_ID%%.*}"
 
 case "${ID}-${major}" in
-    ubuntu-*)
+    ubuntu-*|debian-*)
         export DEBIAN_FRONTEND=noninteractive
         apt-get update
         apt-get install -y --no-install-recommends ca-certificates curl g++ ninja-build python3
