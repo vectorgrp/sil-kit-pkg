@@ -20,6 +20,9 @@ major="${VERSION_ID%%.*}"
 case "${ID}-${major}" in
     ubuntu-*|debian-*)
         export DEBIAN_FRONTEND=noninteractive
+        if [ "${ID}" = debian ]; then
+            sh "${utils}/use-debian-archive.sh"
+        fi
         apt-get update
         apt-get install -y --no-install-recommends ca-certificates curl g++ ninja-build python3
         sh "${utils}/install-cmake.sh"
