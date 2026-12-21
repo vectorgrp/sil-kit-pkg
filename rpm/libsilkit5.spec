@@ -196,6 +196,9 @@ install -p -D -m 0644 %{SOURCE1} %{buildroot}/%{_unitdir}/
   (`SilKit_ReturnCode_WRONGSTATE` in the C API), as documented. Previously,
   a plain `SilKit::SilKitError` was thrown
   (`SilKit_ReturnCode_UNSPECIFIEDERROR`).
+- `tracing`: if the MDF extension cannot create a trace sink or open a replay
+  file (e.g., no license was found), creating the participant now fails with
+  a `SilKit::ExtensionError`. Before, the participant crashed.
 - With message aggregation
   (`Experimental.TimeSynchronization.EnableMessageAggregation`), a message
   that is not aggregated could overtake aggregated messages sent before it

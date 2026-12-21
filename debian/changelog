@@ -106,6 +106,9 @@ libsilkit (5.0.9-1ubuntu1) stable; urgency=medium
     (`SilKit_ReturnCode_WRONGSTATE` in the C API), as documented.
     Previously, a plain `SilKit::SilKitError` was thrown
     (`SilKit_ReturnCode_UNSPECIFIEDERROR`).
+  * `tracing`: if the MDF extension cannot create a trace sink or open a replay
+    file (e.g., no license was found), creating the participant now fails
+    with a `SilKit::ExtensionError`. Before, the participant crashed.
   * With message aggregation
     (`Experimental.TimeSynchronization.EnableMessageAggregation`), a message
     that is not aggregated could overtake aggregated messages sent before it
@@ -123,7 +126,7 @@ libsilkit (5.0.9-1ubuntu1) stable; urgency=medium
     different logging configuration, e.g., a File sink with `Format: Simple`
     came back as `Json`.
 
- -- Konrad Breitsprecher <konrad.breitsprecher@vector.com>  Fri, 18 Dec 2026 11:43:07 +0000
+ -- Konrad Breitsprecher <konrad.breitsprecher@vector.com>  Fri, 18 Dec 2026 10:00:29 +0000
 
 libsilkit (5.0.8-1ubuntu1) stable; urgency=medium
   * Add Integration Test for Timestamp Behavior
