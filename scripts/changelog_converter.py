@@ -135,7 +135,23 @@ def write_deb_log(changelog: Changes, args):
     with open(changelog_path, "r") as f:
         old = f.read()
     with open(changelog_path, "w") as f:
-        f.write(entry + old)
+        f.write(merge_deb_log(old, entry, changelog.version))
+
+
+def merge_deb_log(old: str, entry: str, version: SilKitVersion) -> str:
+    """Put entry on top of debian/changelog. If the top entry is for the same version
+    (the SIL Kit changelog was updated after the last run), entry replaces it."""
+    if old.startswith(f"libsilkit ({version.pretty()}-"):
+        lines = old.splitlines(True)
+        end = next((i for i, line in enumerate(lines) if line.startswith(" -- ")), None)
+        if end is None:
+            die(65, "debian/changelog: the top entry for {} has no trailer line", version.pretty())
+        end += 1
+        while end < len(lines) and not lines[end].strip():
+            end += 1
+        log("Replacing the debian/changelog entry for {}", version.pretty())
+        old = "".join(lines[end:])
+    return entry + old
 
 
 def write_rpm_log(changelog: Changes, args):
@@ -156,18 +172,37 @@ def write_rpm_log(changelog: Changes, args):
         lines = f.readlines()
 
     with open(spec_path, "w") as f:
-        f.write(f"%define version_major {changelog.version.major}\n")
-        f.write(f"%define version_minor {changelog.version.minor}\n")
-        f.write(f"%define version_patch {changelog.version.patch}\n")
-        f.write("%define version_suffix %{nil}\n")
+        f.write(merge_rpm_spec(lines, entry, changelog.version))
 
-        for line in lines:
-            if "define version" not in line:
-                f.write(line)
 
-            if "%changelog" in line:
-                print("Writing new changelog entry!")
-                f.write("\n" + entry)
+def merge_rpm_spec(lines, entry: str, version: SilKitVersion) -> str:
+    """Set the version defines and put entry on top of %changelog. If the top entry is for
+    the same version (the SIL Kit changelog was updated after the last run), entry replaces it."""
+    out = [
+        f"%define version_major {version.major}\n",
+        f"%define version_minor {version.minor}\n",
+        f"%define version_patch {version.patch}\n",
+        "%define version_suffix %{nil}\n",
+    ]
+    lines = [line for line in lines if "define version" not in line]
+    for i, line in enumerate(lines):
+        out.append(line)
+        if "%changelog" in line:
+            print("Writing new changelog entry!")
+            out.append("\n" + entry)
+            rest = lines[i + 1:]
+            first = next((j for j, l in enumerate(rest) if l.strip()), None)
+            if first is not None and rest[first].startswith("* ") \
+                    and rest[first].rstrip().endswith(f" - {version.pretty()}"):
+                log("Replacing the %changelog entry for {}", version.pretty())
+                end = next((j for j in range(first + 1, len(rest)) if rest[j].startswith("* ")), len(rest))
+                # keep the blank line that separated the old entry from the next one
+                while end > first + 1 and not rest[end - 1].strip():
+                    end -= 1
+                rest = rest[end:]
+            out.extend(rest)
+            break
+    return "".join(out)
 
 
 def main():
