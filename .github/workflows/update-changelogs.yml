@@ -2,6 +2,7 @@ name: "Update Changelogs"
 
 # Takes the newest entry of the SIL Kit changelog (docs/changelog/versions/latest.md),
 # adds it to debian/changelog and rpm/libsilkit5.spec and opens a pull request for review.
+# Run again for the same version, it replaces that version's entries.
 # Moved here from sil-kit-delivery (update_packaging_changelogs.yml).
 
 on:
@@ -80,11 +81,18 @@ jobs:
           git config user.email "$EMAIL"
           git switch -c "$branch"
           git add debian/changelog rpm/libsilkit5.spec
+          if git diff --cached --quiet; then
+            echo "::notice::the changelogs on main are already up to date for ${VERSION}"
+            exit 0
+          fi
           git commit -s -m "changelog: Update to ${VERSION}"
           git push --force origin "$branch"
 
-          if gh pr view "$branch" --json url --jq .url 2>/dev/null; then
-            echo "Pull request exists, the push updated it."
+          # only an open pull request counts: the one for an earlier run on the same
+          # version may be merged already, then this run needs a new one
+          url=$(gh pr list --head "$branch" --base main --state open --json url --jq '.[0].url // empty')
+          if [ -n "$url" ]; then
+            echo "Pull request $url exists, the push updated it."
           else
             gh pr create --base main --head "$branch" \
               --title "changelog: Update to ${VERSION}" \
